@@ -172,13 +172,12 @@ export default function App() {
       <header className="sticky top-0 z-30 bg-white/95 border-b border-slate-200/80 shadow-xs">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
-            <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-700 text-white flex items-center justify-center font-black text-lg shadow-sm flex-shrink-0">
-              📱
-            </div>
-            <div className="min-w-0">
-              <h1 className="text-lg sm:text-xl font-black text-slate-900 truncate">
-                {loading ? '...' : storeSettings.store_name || 'ZIKO STORE'}
-              </h1>
+            <img
+              src="/ziko-logo.png"
+              alt={storeSettings.store_name || 'ZIKO STORE'}
+              className="h-8 sm:h-9 w-auto object-contain flex-shrink-0"
+            />
+            <div className="min-w-0 border-r border-slate-200 pr-3">
               {storeSettings.address ? (
                 <p className="text-xs text-slate-500 truncate">📍 {storeSettings.address}</p>
               ) : (
