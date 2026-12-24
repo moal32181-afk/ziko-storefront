@@ -1,5 +1,6 @@
 import React from 'react';
 import { formatPrice } from '../lib/supabase.js';
+import { resolveProductImages } from '../lib/deviceImageLibrary.js';
 
 const STATUS_CONFIG = {
   available: {
@@ -23,7 +24,7 @@ export default function ProductCard({ product, currency, onSelect }) {
   const statusInfo = STATUS_CONFIG[product.status] || STATUS_CONFIG.available;
   const isSold = product.status === 'sold';
   const isUsed = product.condition === 'used';
-  const images = Array.isArray(product.images) ? product.images.filter(Boolean) : [];
+  const { images, isAuto } = resolveProductImages(product);
   const mainImage = images[0] || null;
 
   return (
@@ -34,29 +35,32 @@ export default function ProductCard({ product, currency, onSelect }) {
       }`}
     >
       {/* Image Header */}
-      <div className="relative aspect-[4/3] bg-slate-100 overflow-hidden">
+      <div
+        className={`relative aspect-[4/3] overflow-hidden ${
+          isAuto
+            ? 'bg-gradient-to-b from-slate-50 via-white to-slate-100/90 flex items-center justify-center p-3.5'
+            : 'bg-slate-100'
+        }`}
+      >
         {mainImage ? (
           <img
             src={mainImage}
             alt={product.name}
             loading="lazy"
             decoding="async"
-            className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300"
+            className={
+              isAuto
+                ? 'max-h-full max-w-full object-contain drop-shadow-md group-hover:scale-105 transition-transform duration-300'
+                : 'w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300'
+            }
           />
         ) : (
           <div className="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-slate-100 to-slate-200/70 text-slate-400">
-            {product.item_type === 'phone' ? (
-              <svg className="w-14 h-14 stroke-[1.4]" viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                <rect x="6" y="2" width="12" height="20" rx="2.5" />
-                <line x1="10" y1="18" x2="14" y2="18" strokeLinecap="round" />
-              </svg>
-            ) : (
-              <svg className="w-14 h-14 stroke-[1.4]" viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                <path d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
-            )}
+            <svg className="w-14 h-14 stroke-[1.4]" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+              <path d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
             <span className="text-xs font-semibold mt-1.5 text-slate-400">
-              {product.brand || product.category || 'صورة قريباً'}
+              {product.category || 'اكسسوار'}
             </span>
           </div>
         )}
@@ -72,9 +76,9 @@ export default function ProductCard({ product, currency, onSelect }) {
         {/* Condition Badge (Top Left) */}
         <div className="absolute top-3 left-3 flex items-center gap-1.5">
           <span
-            className={`px-2.5 py-1 rounded-full text-xs font-bold backdrop-blur-xs ${
+            className={`px-2.5 py-1 rounded-full text-xs font-bold ${
               isUsed
-                ? 'bg-slate-900/80 text-amber-300'
+                ? 'bg-slate-900/85 text-amber-300'
                 : 'bg-blue-600/90 text-white'
             }`}
           >
@@ -82,8 +86,8 @@ export default function ProductCard({ product, currency, onSelect }) {
           </span>
         </div>
 
-        {/* Photo count indicator */}
-        {images.length > 1 && (
+        {/* Photo count indicator (when multiple real photos uploaded) */}
+        {!isAuto && images.length > 1 && (
           <div className="absolute bottom-2.5 left-2.5 bg-black/65 text-white text-[11px] font-bold px-2 py-0.5 rounded-md">
             📷 {images.length}
           </div>

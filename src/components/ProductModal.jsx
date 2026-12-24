@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { formatPrice, buildWhatsAppOrderUrl } from '../lib/supabase.js';
+import { resolveProductImages } from '../lib/deviceImageLibrary.js';
 
 const ATTACHMENT_LABELS = [
   { key: 'has_box', label: '📦 الكرتونة الأصلية' },
@@ -12,16 +13,19 @@ const ATTACHMENT_LABELS = [
 
 export default function ProductModal({ product, storeSettings, onClose }) {
   const [activeIdx, setActiveIdx] = useState(0);
+  const resolved = product ? resolveProductImages(product) : { images: [], isAuto: false };
+  const images = resolved.images;
+  const isAuto = resolved.isAuto;
 
   useEffect(() => {
     setActiveIdx(0);
     const onKey = (e) => {
       if (e.key === 'Escape') onClose();
-      if (!product?.images?.length) return;
+      if (!images.length) return;
       if (e.key === 'ArrowLeft') {
-        setActiveIdx((prev) => (prev + 1) % product.images.length);
+        setActiveIdx((prev) => (prev + 1) % images.length);
       } else if (e.key === 'ArrowRight') {
-        setActiveIdx((prev) => (prev - 1 + product.images.length) % product.images.length);
+        setActiveIdx((prev) => (prev - 1 + images.length) % images.length);
       }
     };
     document.body.style.overflow = 'hidden';
@@ -30,11 +34,10 @@ export default function ProductModal({ product, storeSettings, onClose }) {
       document.body.style.overflow = '';
       window.removeEventListener('keydown', onKey);
     };
-  }, [product, onClose]);
+  }, [product, images.length, onClose]);
 
   if (!product) return null;
 
-  const images = Array.isArray(product.images) ? product.images.filter(Boolean) : [];
   const specs = product.specs && typeof product.specs === 'object' ? product.specs : {};
   const isUsed = product.condition === 'used';
   const isSold = product.status === 'sold';
@@ -55,7 +58,7 @@ export default function ProductModal({ product, storeSettings, onClose }) {
       <div className="bg-white w-full sm:max-w-2xl max-h-[92vh] sm:rounded-3xl rounded-t-3xl shadow-2xl overflow-hidden flex flex-col">
         {/* Top Bar */}
         <div className="flex items-center justify-between px-5 py-3.5 border-b border-slate-100">
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 flex-wrap">
             <span
               className={`px-2.5 py-1 rounded-full text-xs font-bold ${
                 isSold
@@ -88,14 +91,29 @@ export default function ProductModal({ product, storeSettings, onClose }) {
         {/* Scrollable Content */}
         <div className="overflow-y-auto flex-1">
           {/* Image Slider */}
-          <div className="relative bg-slate-100 aspect-[4/3] sm:aspect-[16/10] flex items-center justify-center overflow-hidden">
+          <div
+            className={`relative aspect-[4/3] sm:aspect-[16/10] flex items-center justify-center overflow-hidden ${
+              isAuto
+                ? 'bg-gradient-to-b from-slate-50 via-white to-slate-100 p-5'
+                : 'bg-slate-100'
+            }`}
+          >
             {images.length > 0 ? (
               <>
                 <img
                   src={images[activeIdx]}
                   alt={`${product.name} - ${activeIdx + 1}`}
-                  className="w-full h-full object-contain bg-slate-950/5"
+                  className={
+                    isAuto
+                      ? 'max-h-full max-w-full object-contain drop-shadow-lg'
+                      : 'w-full h-full object-contain bg-slate-950/5'
+                  }
                 />
+                {isAuto && (
+                  <span className="absolute bottom-2.5 right-3 bg-slate-900/60 text-white text-[10px] font-semibold px-2.5 py-0.5 rounded-full">
+                    صورة توضيحية للموديل واللون
+                  </span>
+                )}
                 {images.length > 1 && (
                   <>
                     <button
@@ -123,8 +141,7 @@ export default function ProductModal({ product, storeSettings, onClose }) {
             ) : (
               <div className="flex flex-col items-center justify-center text-slate-400 py-12">
                 <svg className="w-16 h-16 stroke-[1.3]" viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                  <rect x="6" y="2" width="12" height="20" rx="2.5" />
-                  <line x1="10" y1="18" x2="14" y2="18" strokeLinecap="round" />
+                  <path d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" strokeLinecap="round" strokeLinejoin="round" />
                 </svg>
                 <span className="text-sm font-semibold mt-2">لا توجد صور مرفقة لهذا المنتج</span>
               </div>
