@@ -101,7 +101,11 @@ export async function fetchStorefrontData() {
 
   const [settingsRes, productsRes] = await Promise.all([
     supabase.from('public_store_settings').select('*').eq('id', 1).maybeSingle(),
-    supabase.from('public_products').select('*').order('updated_at', { ascending: false })
+    supabase
+      .from('public_products')
+      .select('*')
+      .eq('status', 'available')
+      .order('updated_at', { ascending: false })
   ]);
 
   if (productsRes.error) {

@@ -64,6 +64,10 @@ export default function App() {
           }
           const next = payload.new;
           if (!next) return prev;
+          // Show ONLY available devices in the public storefront
+          if (next.status !== 'available') {
+            return prev.filter((p) => p.id !== next.id);
+          }
           const exists = prev.some((p) => p.id === next.id);
           const updated = exists ? prev.map((p) => (p.id === next.id ? next : p)) : [next, ...prev];
           return sortProducts(updated);
@@ -108,6 +112,7 @@ export default function App() {
   const filteredProducts = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     return products.filter((p) => {
+      if (p.status !== 'available') return false;
       if (quickFilter === 'available' && p.status !== 'available') return false;
       if (quickFilter === 'new' && p.condition !== 'new') return false;
       if (quickFilter === 'used' && p.condition !== 'used') return false;
